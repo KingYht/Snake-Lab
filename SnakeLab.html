@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Snack Lab — 校园零食铺</title>
+<meta name="description" content="Snack Lab — 校园里的宝藏零食铺，简约、快捷、好吃。" />
+<style>
+  :root{
+    --bg:#fbfbfb;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent:#0f172a;
+    --primary:#0b6bff;
+    --glass: rgba(255,255,255,0.6);
+    --radius:12px;
+    font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,#fbfdff 0%, #fbfbfb 100%);
+    color:var(--accent);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:28px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    align-items:center;
+  }
+
+  /* Header */
+  header{
+    width:100%;
+    max-width:1100px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+  }
+  .brand{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo{
+    width:56px;
+    height:56px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg,#0b6bff 0%, #8ad7ff 100%);
+    color:white;
+    font-weight:700;
+    font-size:18px;
+    box-shadow:0 6px 18px rgba(11,107,255,0.12);
+  }
+  h1{font-size:20px;margin:0}
+  p.sub{margin:0;color:var(--muted);font-size:13px}
+
+  /* Controls */
+  .controls{display:flex;gap:10px;align-items:center;}
+  button.btn{
+    border:0;
+    background:var(--primary);
+    color:white;
+    padding:10px 14px;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(11,107,255,0.12);
+  }
+  button.ghost{
+    background:transparent;
+    color:var(--accent);
+    padding:8px 12px;
+    border-radius:10px;
+    border:1px solid rgba(15,23,42,0.06);
+  }
+
+  /* Main layout */
+  main{
+    width:100%;
+    max-width:1100px;
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:28px;
+    align-items:start;
+  }
+  @media (max-width:960px){
+    main{grid-template-columns:1fr; padding-bottom:100px}
+  }
+
+  /* Product grid */
+  .catalog{
+    background:transparent;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:14px;
+    box-shadow:0 6px 18px rgba(15,23,42,0.04);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .thumb{
+    width:100%;
+    aspect-ratio:4/3;
+    border-radius:10px;
+    display:grid;
+    place-items:center;
+    font-weight:700;
+    color:var(--accent);
+    background:linear-gradient(135deg, #fff 0%, #f7fbff 100%);
+    border:1px dashed rgba(15,23,42,0.03);
+    font-size:18px;
+  }
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .title{font-weight:700;font-size:15px}
+  .desc{font-size:13px;color:var(--muted);margin-top:-2px}
+  .price{font-weight:700}
+
+  .card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .qty{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .qty button{
+    width:30px;height:30px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);
+    background:white;cursor:pointer;
+  }
+
+  /* Sidebar cart */
+  .cart{
+    position:sticky;
+    top:28px;
+    align-self:start;
+    background:var(--card);
+    padding:16px;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(2,6,23,0.06);
+  }
+  .cart h3{margin:0 0 8px 0}
+  .cart-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;padding-right:6px}
+  .cart-item{display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .cart-item .left{display:flex;gap:10px;align-items:center}
+  .pill{background:var(--glass);padding:6px 8px;border-radius:8px;font-size:13px}
+
+  .total{display:flex;justify-content:space-between;font-weight:800;padding-top:8px;border-top:1px dashed rgba(15,23,42,0.06);margin-top:10px}
+
+  /* Checkout form */
+  form.checkout{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  input,textarea,select{
+    padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);
+    font-size:14px;width:100%;
+  }
+  .small{font-size:13px;color:var(--muted)}
+  footer{width:100%;max-width:1100px;text-align:center;color:var(--muted);font-size:13px;margin-top:14px}
+  a.link{color:var(--primary);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">SL</div>
+    <div>
+      <h1>Snack Lab</h1>
+      <p class="sub">宝藏零食店铺 | 简约 · 好吃 · 速取</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="small" id="cart-count">已选 0 件</div>
+    <button class="ghost" id="clear-btn" title="清空购物车">清空</button>
+    <button class="btn" id="open-cart">查看购物车</button>
+  </div>
+</header>
+
+<main>
+  <section class="catalog">
+    <h2 style="margin:0 0 12px 0">热销零食</h2>
+    <div class="grid" id="product-grid">
+      <!-- Product cards 由 JS 注入 -->
+    </div>
+  </section>
+
+  <aside class="cart" id="cart-side" aria-live="polite">
+    <h3>购物车</h3>
+    <div class="cart-list" id="cart-list">
+      <div class="small" id="empty-note">购物车空空如也，快去加点零食吧 🍿</div>
+    </div>
+
+    <div class="total">
+      <div>总计</div>
+      <div id="total-amount">¥0.00</div>
+    </div>
+
+    <form class="checkout" id="checkout-form" onsubmit="submitOrder(event)">
+      <label class="small">姓名<input type="text" id="cust-name" placeholder="例如：张三" required></label>
+      <label class="small">取货地点<input type="text" id="cust-name" placeholder="例如：1栋" required></label>
+      <label class="small">取货时间<input type="text" id="cust-name" placeholder="例如：5.20 13点15分" required></label>
+      </select></label>
+      <label class="small">备注（可选）<input id="note" placeholder="例如：尽快，谢谢"></label>
+      <button class="btn" type="submit">提交订单（演示）</button>
+      <div id="order-msg" class="small" style="display:none;color:green;"></div>
+    </form>
+  </aside>
+</main>
+
+<footer>
+  © <span id="year"></span> Snack Lab · 校园零食代购 · 仅作示例页面
+</footer>
+
+<script>
+/* ============= 配置：商品数据 ==============
+   你可以在这里编辑商品（id, name, desc, price）
+   image 字段使用 emoji / 文本占位，可替换为真实图片 URL */
+const PRODUCTS = [
+  {id:1, name:"Member's Mark 甘脆玉米片", desc:"大包分享装，咸香脆口", price:12.50, image:"🌽"},
+  {id:2, name:"Member's Mark 巧克力曲奇", desc:"香浓可口，适合配奶茶", price:18.00, image:"🍪"},
+  {id:3, name:"Member's Mark 盐焗腰果", desc:"高蛋白小零食，越吃越上头", price:24.50, image:"🥜"},
+  {id:4, name:"Member's Mark 芝士薯片", desc:"芝士味十足，讲究的人必备", price:14.00, image:"🥔"},
+  {id:5, name:"Member's Mark 海苔脆", desc:"海味十足，清爽小零嘴", price:9.80, image:"🫙"},
+  {id:6, name:"Member's Mark 蜂蜜软糖", desc:"软糯带甜，送人也合适", price:11.00, image:"🍯"},
+];
+
+const STORAGE_KEY = "snacklab_cart_v1";
+
+/* ============= 状态 & 持久化 ============== */
+let cart = loadCart();
+
+function saveCart(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+  renderCart();
+}
+
+function loadCart(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return {};
+    return JSON.parse(raw) || {};
+  }catch(e){
+    console.warn("loadCart err", e);
+    return {};
+  }
+}
+
+/* ============= 渲染商品列表 ============= */
+const grid = document.getElementById('product-grid');
+function renderProducts(){
+  grid.innerHTML = "";
+  PRODUCTS.forEach(p => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="thumb" aria-hidden="true">${p.image}</div>
+      <div>
+        <div class="meta">
+          <div>
+            <div class="title">${p.name}</div>
+            <div class="desc">${p.desc}</div>
+          </div>
+          <div class="price">¥${p.price.toFixed(2)}</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="qty">
+          <button aria-label="减少" data-action="dec" data-id="${p.id}">-</button>
+          <div class="pill" id="qty-${p.id}">${cart[p.id] || 0}</div>
+          <button aria-label="增加" data-action="inc" data-id="${p.id}">+</button>
+        </div>
+        <button class="btn" data-action="add" data-id="${p.id}">加入</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+renderProducts();
+
+/* ============= 事件委托：商品操作 ============= */
+grid.addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const action = btn.getAttribute('data-action');
+  const id = Number(btn.getAttribute('data-id'));
+  if(action === 'add' || action === 'inc'){
+    addToCart(id, 1);
+  }else if(action === 'dec'){
+    addToCart(id, -1);
+  }
+});
+
+/* ============= 购物车逻辑 ============= */
+function addToCart(id, delta){
+  const product = PRODUCTS.find(p=>p.id===id);
+  if(!product) return;
+  const prev = cart[id] || 0;
+  const next = Math.max(0, prev + delta);
+  if(next === 0){
+    delete cart[id];
+  }else{
+    cart[id] = next;
+  }
+  // 更新数量显示（若存在）
+  const qElem = document.getElementById(`qty-${id}`);
+  if(qElem) qElem.textContent = cart[id] || 0;
+  saveCart();
+}
+
+function cartItems(){
+  return Object.keys(cart).map(k=>{
+    const id = Number(k);
+    const p = PRODUCTS.find(x=>x.id===id);
+    return {product:p, qty:cart[k]};
+  });
+}
+
+/* ============= 渲染购物车侧边栏 ============= */
+const cartList = document.getElementById('cart-list');
+const totalAmount = document.getElementById('total-amount');
+const cartCountElem = document.getElementById('cart-count');
+const emptyNote = document.getElementById('empty-note');
+
+function renderCart(){
+  const items = cartItems();
+  cartList.innerHTML = "";
+  if(items.length === 0){
+    emptyNote.style.display = "block";
+  } else {
+    emptyNote.style.display = "none";
+    items.forEach(it=>{
+      const el = document.createElement('div');
+      el.className = 'cart-item';
+      el.innerHTML = `
+        <div class="left">
+          <div class="pill" style="min-width:44px;text-align:center">${it.product.image}</div>
+          <div>
+            <div style="font-weight:700;font-size:14px">${it.product.name}</div>
+            <div style="font-size:13px;color:var(--muted)">${it.product.desc}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="small">x${it.qty}</div>
+          <div style="min-width:72px;text-align:right">¥${(it.product.price*it.qty).toFixed(2)}</div>
+          <button class="ghost" data-action="remove" data-id="${it.product.id}">删</button>
+        </div>
+      `;
+      cartList.appendChild(el);
+    });
+  }
+
+  // 控件：删除单项
+  cartList.querySelectorAll('button[data-action="remove"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = Number(b.getAttribute('data-id'));
+      delete cart[id];
+      saveCart();
+      updateQtyDisplays();
+    });
+  });
+
+  // 计算总额 & 数量
+  const total = items.reduce((s,it)=> s + it.product.price*it.qty, 0);
+  const count = items.reduce((s,it)=> s + it.qty, 0);
+  totalAmount.textContent = `¥${total.toFixed(2)}`;
+  cartCountElem.textContent = `已选 ${count} 件`;
+}
+
+/* 更新产品卡片上的数量显示（当外部操作影响购物车时） */
+function updateQtyDisplays(){
+  PRODUCTS.forEach(p=>{
+    const qElem = document.getElementById(`qty-${p.id}`);
+    if(qElem) qElem.textContent = cart[p.id] || 0;
+  });
+}
+
+renderCart();
+
+/* ============= 侧边按钮 ============= */
+document.getElementById('clear-btn').addEventListener('click', ()=>{
+  if(confirm('确认清空购物车吗？')){
+    cart = {};
+    saveCart();
+    updateQtyDisplays();
+  }
+});
+
+document.getElementById('open-cart').addEventListener('click', ()=>{
+  document.getElementById('cart-side').scrollIntoView({behavior:'smooth'});
+});
+
+/* ============= 提交订单（示例） ============= */
+function submitOrder(e){
+  e.preventDefault();
+  const items = cartItems();
+  if(items.length === 0){
+    alert('购物车为空，无法下单。');
+    return;
+  }
+  const name = document.getElementById('cust-name').value.trim();
+  const pickup = document.getElementById('pickup').value;
+  const note = document.getElementById('note').value.trim();
+  const payload = {
+    name, pickup, note,
+    items: items.map(it=>({id:it.product.id, name:it.product.name, qty:it.qty, unit:it.product.price})),
+    total: items.reduce((s,it)=>s + it.product.price*it.qty, 0),
+    ts: new Date().toISOString()
+  };
+
+  // 演示用：把“订单”保存到 localStorage 的 orders 模拟后端
+  const ordersRaw = localStorage.getItem('snacklab_orders_v1') || '[]';
+  const orders = JSON.parse(ordersRaw);
+  orders.push(payload);
+  localStorage.setItem('snacklab_orders_v1', JSON.stringify(orders));
+
+  // 清空购物车 & 显示成功
+  cart = {};
+  saveCart();
+  updateQtyDisplays();
+  document.getElementById('order-msg').style.display = 'block';
+  document.getElementById('order-msg').textContent = '已提交（演示）。可在本地 storage 查看 orders。';
+  // 轻微滚动提示
+  document.getElementById('order-msg').scrollIntoView({behavior:'smooth'});
+}
+
+/* ============= 初始化页脚年份 ============= */
+document.getElementById('year').textContent = (new Date()).getFullYear();
+
+/* ============= 小提示：按键支持增加/减少 ============= */
+document.addEventListener('keydown', e=>{
+  // Ctrl+数字 快捷加入（1..6）
+  if(e.ctrlKey && !e.shiftKey){
+    const n = Number(e.key);
+    if(n >=1 && n <= PRODUCTS.length){
+      addToCart(PRODUCTS[n-1].id, 1);
+      updateQtyDisplays();
+    }
+  }
+});
+</script>
+</body>
+</html>
